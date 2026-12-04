@@ -103,6 +103,20 @@ svg.plan{width:100%;height:auto;display:block}
 .tagtxt{font-size:11.5px;font-weight:800;font-family:var(--font)}
 .nightveil{fill:var(--night);opacity:0;transition:opacity .6s;pointer-events:none}
 .night .nightveil{opacity:.28}
+.notrans .slab{transition:none}            /* used for jumps that are not one step: no fake sliding */
+.slab.jump{transition:opacity .5s}         /* appearing/disappearing slabs fade in place */
+.halfnote rect{fill:var(--card);stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 3}
+.halfnote text{fill:var(--muted);font-size:11px;font-weight:700;font-family:var(--font)}
+.banner{background:var(--tent);border:1px solid var(--tentline);border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:14px;font-weight:700}
+.sheet{font-size:12.5px;color:var(--muted);font-style:italic}
+.cell .cap{position:absolute;left:2px;right:2px;border-top:1.5px dashed var(--muted);pointer-events:none}
+.info{margin-top:16px;padding:16px}
+.info h2{font-size:17px;margin:0 0 4px}
+.info p.note{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.qs{margin:0 0 10px;padding-left:22px;font-size:14.5px}
+.qs li{margin:0 0 6px}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:14.5px}
+.gloss dt{font-weight:800}.gloss dd{margin:0;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.slab,.nightveil{transition:none}.fig{animation:none}.mv{animation:none}}
 @media (max-width:1100px){.stage{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}}
 @media (max-width:640px){.now{grid-template-columns:1fr}.count{text-align:left}.count span{margin-left:0;max-width:none}.planwrap{padding:10px 6px 6px}h1{font-size:25px}.wrap{padding:16px 12px 40px}.headline{font-size:18px}.count b{font-size:28px}}
@@ -110,8 +124,8 @@ svg.plan{width:100%;height:auto;display:block}
 </head>
 <body>
 <div class="wrap">
-  <h1>A week at the Yale CRP assembly site</h1>
-  <p class="lead">Step through a normal week. The map is the real site layout from the workflow slides; each figure is a person, each colored slab is a charge readout unit (CRU) moving through the site.</p>
+  <h1>A baseline week at the Yale CRP assembly site</h1>
+  <p class="lead">Step through the <b>baseline week</b> from the planning sheet (tab “Baseline_gas”). It assumes nothing goes wrong: no failed tests, delays or holidays. The map is the real site layout from the workflow slides. Each figure is a person, and each colored slab is a unit being built, named as in the sheet (CRPa, CRPb; ′ = built last week, ″ = built two weeks ago).</p>
 
   <div class="nav">
     <div class="days" id="days" role="group" aria-label="Day"></div>
@@ -125,8 +139,8 @@ svg.plan{width:100%;height:auto;display:block}
   <div class="stage">
     <div class="card planwrap" id="planwrap">
       <div class="now">
-        <div><div class="when" id="when"></div><p class="headline" id="headline"></p></div>
-        <div class="count"><b id="cnt">5</b><span id="cntsub">people on site</span></div>
+        <div><div class="banner" id="banner" hidden>New week: CRPa and CRPb become CRPa′ and CRPb′ (waiting for the cold box), last week's tested pair becomes CRPa″ and CRPb″ (ready to crate), and last week's crates have left packed storage.</div><div class="when" id="when"></div><p class="headline" id="headline"></p></div>
+        <div class="count"><b id="cnt">5</b><span id="cntsub">people needed</span></div>
       </div>
       <svg class="plan" id="plan" viewBox="0 0 1200 540" role="img" aria-labelledby="headline"></svg>
       <div class="legend" id="legend"></div>
@@ -139,14 +153,50 @@ svg.plan{width:100%;height:auto;display:block}
 
   <div class="card tl">
     <h2>The whole week, step by step</h2>
-    <p>Each box is one step of the day. The bar and number show how many people the planning sheet asks for. Click any box to jump there.</p>
+    <p>Each box is one row of the planning sheet, in order. Boxes are <b>not</b> equal lengths of time; where the sheet gives a duration, it is shown above the map. The bar and number show how many people the sheet asks for. The dashed line marks 5 people, the most the sheet ever asks for. Click any box to jump there.</p>
     <div class="tlrow" id="tl"></div>
   </div>
 
   <div class="card journey">
-    <h2>Why three generations of CRUs are on site at once</h2>
-    <p class="note">Building, cold testing and packing one CRU takes three weeks. So every week the team builds two new CRUs (A and B), tests last week's pair (A′, B′) and packs the pair from two weeks ago (A″, B″). Follow CRU A through its three weeks; click a stage to see it on the map.</p>
+    <h2>Why three generations of CRPs are on site at once</h2>
+    <p class="note">Building, cold testing and packing one unit takes three weeks. So every week the team builds two new units (CRPa, CRPb), tests last week's pair (CRPa′, CRPb′) and packs the pair from two weeks ago (CRPa″, CRPb″). Follow CRPa through its three weeks; click a stage to see it on the map.</p>
     <div class="weeks" id="weeks"></div>
+  </div>
+
+  <div class="card info">
+    <h2>Open questions for the team</h2>
+    <p class="note">The page follows the sheet exactly. These points are unclear in the sheet or need a decision; the answers will change what the page shows.</p>
+    <ol class="qs">
+      <li><b>What does a 0.5 in “# Ppl” mean?</b> The page assumes it is one person splitting a slot between two tasks, because rows with two halves add up to whole numbers and no row goes above 5. The ten grey task cells are not in the color legend; the same grey means 0.5 on Monday and 1 on Thursday for “Prep. AB + Jumpers”.</li>
+      <li><b>Lone work in the evening.</b> One person does the cold test, boil-off and purge from 17:00 to 22:00. Is that allowed during cryogenic operations (oxygen-deficiency hazard)? Is that person also one of the five daytime people, which would make a 14-hour day?</li>
+      <li><b>Cold box fill runs through lunch with one person</b> (Wednesday 8:00–17:00).</li>
+      <li><b>Gantry crane lift at 0.5 people.</b> Is a crane lift with half a person's time acceptable?</li>
+      <li><b>Missing assembly sub-step.</b> The detailed table lists “Third: AB + Jumpers” (40 min, 2 people), but no schedule row includes it. If it happens on the assembly table on Monday or Thursday morning, those slots need more than 5 people.</li>
+      <li><b>No slack in the afternoon.</b> The afternoon assembly sub-steps add up to 4.5 h in a 4 h slot. It only fits if CF tighten (30 min) runs alongside the edge-card step (120 min).</li>
+      <li><b>Errors in the detailed-table headers.</b> “First (120 min)” covers sub-steps that add up to 80 min, and the “1/2 Day (3.17 hrs)” header leaves out the Fourth sub-step that the 3.17 h includes.</li>
+      <li><b>“Move CRPa to Racks”</b> and the other move cells have no headcount. Who does the moves?</li>
+      <li><b>Cold box timing.</b> The baseline has no warm-up row (the other tabs do), and no “open cold box” step. What temperature or dew point must be reached before Thursday's warm test and Friday's removal? Cell K27:K28 is an empty merged cell; is a label missing?</li>
+      <li><b>Naming.</b> Are CRPa and CRPb two full CRPs, or two halves of one CRP (making one CRP per week)?</li>
+      <li><b>“Gas” baseline.</b> Does “Baseline_gas” mean the units are tested in cold nitrogen gas above an LN₂ pool rather than immersed? The page says “cryogen” until this is confirmed.</li>
+      <li><b>Frame tables.</b> The sheet has one “Lift Table: CF” column; the map shows a separate frame-install table and frame-prep table. Which is right?</li>
+      <li><b>When do crates leave packed storage?</b> The sheet does not say.</li>
+    </ol>
+    <p class="note">Other tabs in the same workbook describe what happens when things go wrong: Fail Cold test, Fill delay, CE trouble, Mon./Fri. off, holidays.</p>
+  </div>
+
+  <div class="card info">
+    <h2>Abbreviations</h2>
+    <dl class="gloss">
+      <dt>CRP</dt><dd>Charge-readout plane, the unit built here</dd>
+      <dt>CF</dt><dd>Composite frame</dd>
+      <dt>AB</dt><dd>Adapter boards</dd>
+      <dt>EC</dt><dd>Edge cards</dd>
+      <dt>CE</dt><dd>Cold electronics</dd>
+      <dt>BDE</dt><dd>Bottom-drift electronics</dd>
+      <dt>HWDB</dt><dd>Hardware database (“CRP Entry”)</dd>
+      <dt>LN₂</dt><dd>Liquid nitrogen</dd>
+      <dt>′ / ″ / *</dt><dd>Built last week / two weeks ago / next week</dd>
+    </dl>
   </div>
 </div>
 
@@ -163,35 +213,38 @@ const S=[
  ["Thursday","Morning",1,3],["Thursday","Morning",2,3],["Thursday","Morning",3,3],["Thursday","Afternoon",1,2],["Thursday","Afternoon",2,2],
  ["Friday","Morning",1,2],["Friday","Morning",2,2],["Friday","Afternoon",1,2],["Friday","Afternoon",2,2]
 ].map(([day,half,k,n])=>({day,half,k,n,time:{Morning:"8:00–12:00",Afternoon:"13:00–17:00",Evening:"17:00–22:00"}[half]}));
+/* durations from the sheet's "Assembly Table Detailed" block; same for CRPa (Mon) and CRPb (Thu) */
+const DUR={0:"about 80 min",1:"about 40 min (+40 min AB + jumpers? see open questions)",2:"about 30 min",3:"about 120 min (frame tightening, 30 min, runs alongside)",4:"about 120 min"};
+[0,1,2,3,4].forEach(i=>{S[i].dur=DUR[i];S[i+19].dur=DUR[i]});   // Thursday steps 19-23 mirror Monday 0-4
 const HEAD=[
- "CRU A's build starts, while last week's CRU B is loaded into the cold box.",
- "CRU A's anode stack is flipped over on the rotation table.",
- "All hands: CRU A rolls to the frame tent and gets its composite frame.",
- "Back in the main tent, CRU A gets edge cards. Last week's CRU A moves from the rack into the cold box.",
- "Cold electronics go onto CRU A. The cold box now holds last week's pair.",
- "CRU A gets its warm electronics test. The cold box lid is closed.",
- "The CRU A from two weeks ago is packed into its shipping crate.",
+ "CRPa's build starts, while CRPb′ (built last week) is loaded into the cold box.",
+ "CRPa's anode stack is flipped over on the rotation table.",
+ "All hands: CRPa rolls to the frame tent and gets its composite frame.",
+ "Back in the main tent, CRPa gets edge cards. CRPa′ (built last week) moves from the rack into the cold box.",
+ "Cold electronics go onto CRPa. The cold box now holds last week's pair.",
+ "CRPa gets its warm electronics test. The cold box lid is closed.",
+ "CRPa″ (built two weeks ago) is packed into its shipping crate.",
  "Crating continues while the cold box runs a warm test.",
- "The cold box starts its overnight purge. The CRU B from two weeks ago is crated.",
- "Crating wraps up; the packed crates go to storage.",
+ "The cold box starts its overnight purge. CRPb″ (built two weeks ago) is crated.",
+ "Crating wraps up; the second crate goes to storage.",
  "The cold box starts filling. The team cleans up, logs data and unpacks new anodes.",
  "Filling continues. New anodes are unpacked and cleaned.",
- "CRU B's frame is prepared: copper ground plane.",
+ "CRPb's frame is prepared: copper ground plane.",
  "Frame prep continues with cables and adapter plates. New frames are unpacked.",
  "Filling finishes.",
- "Cold test of last week's two CRUs. The team catches up on database entries.",
- "Evening: one person stays with the cold test.",
- "Evening: the cold liquid is boiled off.",
+ "Cold test of last week's two CRPs. The team catches up on database entries.",
+ "Evening: one person stays alone with the cold test (see open questions).",
+ "Evening: the remaining cryogen is boiled off.",
  "Evening: the cold box is purged.",
- "CRU A moves to the untested rack. CRU B's build starts.",
- "CRU B's anode stack is flipped. Second warm test in the cold box.",
- "All hands: CRU B gets its composite frame in the frame tent.",
- "CRU B gets edge cards. The frame prep table is set up for next week.",
- "Cold electronics go onto CRU B.",
- "CRU B gets its warm test. The tested CRUs come out of the cold box.",
- "Next week's frame is prepared. Tested CRUs go onto the tested rack.",
+ "CRPa moves to the untested rack. CRPb's build starts.",
+ "CRPb's anode stack is flipped. Second warm test in the cold box.",
+ "All hands: CRPb gets its composite frame in the frame tent.",
+ "CRPb gets edge cards. The frame prep table is set up for next week.",
+ "Cold electronics go onto CRPb.",
+ "CRPb gets its warm test. The tested CRPs come out of the cold box.",
+ "Next week's frame is prepared. Tested CRPs go onto the tested rack.",
  "Frame prep continues; results go into the database.",
- "CRU B is readied for the cold box next Monday. The cold box is cleaned."
+ "CRPb is readied for the cold box next Monday. The cold box is cleaned."
 ];
 /* ---------- stations on the map ---------- */
 const ST={
@@ -203,65 +256,65 @@ const ST={
  anodes:{zone:"A",name:"Parts & prep area",crew:[552,430],tbl:"t_anodes"},
  cfstore:{zone:"B",name:"Frame storage",crew:[322,190],tbl:"t_cfstore"},
  crate:{zone:"G",name:"Packing area",crew:[462,238],tbl:"t_pack"},
- cb:{zone:"F",name:"Cold box",crew:[996,236],tbl:"t_cb"},
+ cb:{zone:"F",name:"Cold box",crew:[972,236],tbl:"t_cb"},
  desk:{zone:"",name:"Database laptop",crew:[60,186],tbl:"t_desk"}
 };
 /* ---------- tasks: [first step, last step, station, people (sheet value), plain name, pose, sheet label] ---------- */
 const T=[
- [0,0,"rot",2,"Build CRU A's anode stack","work","CRPa: anode stack build"],
- [0,0,"bench",0.5,"Get adapter boards & jumpers ready for CRU A","work","CRPa: Prep. AB + Jumpers"],
- [0,1,"cb",2.5,"Load last week's CRU B into the cold box and wire it up","move","Insert CRPb'"],
- [1,1,"rot",2,"Flip CRU A's anode stack on the rotation table","lift","CRPa: anode stack rotation"],
- [1,1,"cfinst",0.5,"Lift CRU A's frame with the gantry crane","lift","CRPa: Lift CF with Gantry"],
- [2,2,"cfinst",4,"Install the composite frame on CRU A","lift","CRPa: CF install"],
- [2,2,"bench",1,"Prepare BDE cables","work","CRPa: Prepare BDE"],
- [3,3,"lift",1,"Tighten CRU A's frame","work","CRPa: CF tighten"],
- [3,3,"lift",1.5,"Fit edge cards & filter boxes on CRU A","work","CRPa: EC install"],
- [3,4,"cb",2.5,"Move last week's CRU A from the rack into the cold box","move","Insert CRPa'"],
- [4,4,"lift",2,"Install the cold electronics on CRU A","work","CRPa: CE install"],
- [5,6,"lift",1,"Warm electronics test on CRU A","laptop","CE Warm Test CRPa"],
+ [0,0,"rot",2,"Build CRPa's anode stack","work","CRPa: anode stack build"],
+ [0,0,"bench",0.5,"Get adapter boards & jumpers ready for CRPa","work","CRPa: Prep. AB + Jumpers"],
+ [0,1,"cb",2.5,"Load CRPb′ (built last week) into the cold box","move","Insert CRPb'"],
+ [1,1,"rot",2,"Flip CRPa's anode stack on the rotation table","lift","CRPa: anode stack rotation"],
+ [1,1,"cfinst",0.5,"Lift CRPa's frame with the gantry crane","lift","CRPa: Lift CF with Gantry"],
+ [2,2,"cfinst",4,"Install the composite frame on CRPa","lift","CRPa: CF install"],
+ [2,2,"bench",1,"Prepare the BDE (bottom-drift electronics) for CRPa","work","CRPa: Prepare BDE"],
+ [3,3,"lift",1,"Tighten CRPa's frame","work","CRPa: CF tighten"],
+ [3,3,"lift",1.5,"Center the anode pieces, fit edge cards & filter box on CRPa","work","CRPa: EC install"],
+ [3,4,"cb",2.5,"Move CRPa′ (built last week) from the rack into the cold box","move","Insert CRPa'"],
+ [4,4,"lift",2,"Install the cold electronics on CRPa","work","CRPa: CE install"],
+ [5,6,"lift",1,"Warm electronics test on CRPa","laptop","CE Warm Test CRPa"],
  [5,5,"cb",2,"Close the cold box lid","lift","Close Cold Box"],
  [5,5,"crate",1.5,"Get the shipping crate ready","work","Crate Prep"],
  [5,5,"desk",0.5,"Log results in the hardware database","laptop","CRP Entry"],
  [6,7,"cb",1,"Warm test of last week's pair in the cold box","laptop","Warm Testing"],
- [6,7,"crate",3,"Pack the CRU A from two weeks ago into its crate","lift","Crate CRPa''"],
+ [6,7,"crate",3,"Pack CRPa″ (built two weeks ago) into its crate","lift","Crate CRPa''"],
  [8,9,"cb",1,"Purge the cold box (runs overnight)","laptop","Purge (overnight)"],
- [8,9,"crate",3,"Pack the CRU B from two weeks ago into its crate","lift","Crate CRPb''"],
+ [8,9,"crate",3,"Pack CRPb″ (built two weeks ago) into its crate","lift","Crate CRPb''"],
  [10,10,"rot",1,"Clean the main tent for the next build","clean","Clean/Prep for next assembly"],
  [10,14,"cb",1,"Fill the cold box","laptop","Fill Coldbox"],
  [10,11,"desk",1,"Log results in the hardware database","laptop","CRP Entry"],
  [10,12,"anodes",2,"Unpack and clean new anodes","clean","Unpacking anode"],
- [12,12,"cfprep",2,"Prepare CRU B's frame: copper ground plane","work","CRPb: CF ground plane install"],
- [13,14,"cfprep",2,"Prepare CRU B's frame: cables & adapter plates","work","CRPb: CF BDE cables and adapter plates"],
+ [12,12,"cfprep",2,"Prepare CRPb's frame: copper ground plane","work","CRPb: CF ground plane install"],
+ [13,14,"cfprep",2,"Prepare CRPb's frame: cables & adapter plates","work","CRPb: CF BDE cables and adapter plates"],
  [13,15,"cfstore",2,"Unpack and clean new composite frames","clean","Unpacking/cleaning CF"],
  [15,16,"cb",1,"Cold test of last week's pair","laptop","Cold Testing"],
  [15,15,"desk",2,"Catch up on database entries","laptop","Extra/Make-up Entry"],
- [17,17,"cb",1,"Boil off the cold liquid","laptop","Boil-Off"],
+ [17,17,"cb",1,"Boil off the remaining cryogen","laptop","Boil-Off"],
  [18,18,"cb",1,"Purge the cold box","laptop","Purge"],
- [19,19,"rot",2,"Build CRU B's anode stack","work","CRPb: anode stack build"],
- [19,19,"bench",1,"Get adapter boards & jumpers ready for CRU B","work","CRPb: Prep. AB + Jumpers"],
+ [19,19,"rot",2,"Build CRPb's anode stack","work","CRPb: anode stack build"],
+ [19,19,"bench",1,"Get adapter boards & jumpers ready for CRPb","work","CRPb: Prep. AB + Jumpers"],
  [19,19,"cb",1,"Finish the purge","laptop","Finish Purge"],
  [19,19,"desk",0.5,"Log results in the hardware database","laptop","CRP Entry"],
- [20,20,"rot",2,"Flip CRU B's anode stack on the rotation table","lift","CRPb: anode stack rotation"],
- [20,20,"bench",1,"Prepare BDE cables","work","CRPb: Prepare BDE"],
- [20,20,"cfinst",0.5,"Lift CRU B's frame with the gantry crane","lift","CRPb: Lift CF with Gantry"],
+ [20,20,"rot",2,"Flip CRPb's anode stack on the rotation table","lift","CRPb: anode stack rotation"],
+ [20,20,"bench",1,"Prepare the BDE (bottom-drift electronics) for CRPb","work","CRPb: Prepare BDE"],
+ [20,20,"cfinst",0.5,"Lift CRPb's frame with the gantry crane","lift","CRPb: Lift CF with Gantry"],
  [20,21,"cb",1,"Second warm test of last week's pair","laptop","Warm Testing"],
- [21,21,"cfinst",4,"Install the composite frame on CRU B","lift","CRPb: CF install"],
- [22,22,"lift",1,"Tighten CRU B's frame","work","CRPb: CF tighten"],
- [22,22,"lift",1.5,"Fit edge cards & filter boxes on CRU B","work","CRPb: EC install"],
+ [21,21,"cfinst",4,"Install the composite frame on CRPb","lift","CRPb: CF install"],
+ [22,22,"lift",1,"Tighten CRPb's frame","work","CRPb: CF tighten"],
+ [22,22,"lift",1.5,"Center the anode pieces, fit edge cards & filter box on CRPb","work","CRPb: EC install"],
  [22,23,"cfprep",1,"Set up the frame prep table","clean","CF-Prep Table Prep"],
  [22,23,"desk",1,"Log results in the hardware database","laptop","CRP Entry"],
- [23,23,"lift",2,"Install the cold electronics on CRU B","work","CRPb: CE install"],
+ [23,23,"lift",2,"Install the cold electronics on CRPb","work","CRPb: CE install"],
  [24,24,"rot",1,"Clean the main tent for the next build","clean","Clean/Prep for next assembly"],
- [24,24,"lift",1,"Warm electronics test on CRU B","laptop","CE Warm Test CRPb"],
+ [24,24,"lift",1,"Warm electronics test on CRPb","laptop","CE Warm Test CRPb"],
  [24,26,"cb",2.5,"Move the tested pair from the cold box to the tested rack","move","Remove CRPa' & CRPb'"],
  [25,25,"cfprep",2,"Prepare next week's frame: copper ground plane","work","CRPa*: CF ground plane install"],
  [26,27,"cfprep",2,"Prepare next week's frame: cables & adapter plates","work","CRPa*: CF BDE cables and adapter plates"],
  [26,26,"desk",0.5,"Log results in the hardware database","laptop","CRP Entry"],
- [27,27,"lift",1,"Get CRU B ready for the cold box","work","Prepare CRPb for insertion"],
+ [27,27,"lift",1,"Get CRPb ready for the cold box","work","Prepare CRPb for insertion"],
  [27,27,"cb",2,"Clean the cold box","clean","Clean coldbox"]
-].map(([a,b,st,p,name,pose,orig])=>({a,b,st,p,name,pose,orig}));
-/* ---------- places for CRUs and frames ---------- */
+].map(([a,b,st,p,name,pose,orig],id)=>({a,b,st,p,name,pose,orig,id}));   // id = row index, used to keep skin tones stable
+/* ---------- places for CRPs and frames ---------- */
 const P={D_rot:[374,466],D_lift:[484,466],C_inst:[108,466],C_prep:[234,466],E_un1:[695,458],E_un2:[695,486],E_t1:[785,458],E_t2:[785,486],
  F1:[1040,108],F2:[1110,108],G:[535,118],H1:[905,388],H2:[905,418],H3:[995,388],H4:[995,418],off:[-120,300]};
 /* per-step location of each object (28 steps) */
@@ -270,20 +323,20 @@ const OBJ=[
  {id:"A",label:"A",gen:0,fam:"A",pos:track({0:"D_rot",2:"C_inst",3:"D_lift",19:"E_un1"})},
  {id:"B",label:"B",gen:0,fam:"B",pos:track({0:"off",19:"D_rot",21:"C_inst",22:"D_lift"})},
  {id:"A1",label:"A′",gen:1,fam:"A",pos:track({0:"E_un1",3:"F2",24:"E_t1"})},
- {id:"B1",label:"B′",gen:1,fam:"B",pos:track({0:"D_lift",1:"F1",25:"E_t2"})},
+ {id:"B1",label:"B′",gen:1,fam:"B",pos:track({0:"F1",25:"E_t2"})},
  {id:"A2",label:"A″",gen:2,fam:"A",pos:track({0:"E_t1",6:"G",8:"H3"})},
- {id:"B2",label:"B″",gen:2,fam:"B",pos:track({0:"E_t2",8:"G",10:"H4"})},
+ {id:"B2",label:"B″",gen:2,fam:"B",pos:track({0:"E_t2",8:"G",9:"H4"})},
  {id:"fA",label:"frame",gen:3,fam:"F",pos:track({0:"C_inst",2:"off"})},
  {id:"fB",label:"frame",gen:3,fam:"F",pos:track({0:"off",12:"C_prep",20:"C_inst",21:"off"})},
  {id:"fA2",label:"frame",gen:3,fam:"F",pos:track({0:"off",25:"C_prep"})}
 ];
 const FILL={A:["#5E3FA0","#9A84CC","#D3C8EA"],B:["#A0336C","#D07FAA","#EDC4DA"]};
 /* moves drawn as arrows: [step, object, from, to] */
-const MOVES=[[0,"B1","D_lift","F1","Last week's CRU B: main tent → cold box"],[3,"A1","E_un1","F2","Last week's CRU A: untested rack → cold box"],
- [2,"A","D_rot","C_inst","CRU A rolls on the lift table to the frame tent"],[3,"A","C_inst","D_lift","CRU A rolls back to the main tent"],
- [6,"A2","E_t1","G","Two-week-old CRU A: tested rack → packing"],[8,"B2","E_t2","G","Two-week-old CRU B: tested rack → packing"],[8,"A2","G","H3","Crate → packed storage"],[10,"B2","G","H4","Crate → packed storage"],
- [19,"A","D_lift","E_un1","CRU A: main tent → untested rack"],[21,"B","D_rot","C_inst","CRU B rolls to the frame tent"],[22,"B","C_inst","D_lift","CRU B rolls back to the main tent"],
- [24,"A1","F2","E_t1","Tested CRU A′: cold box → tested rack"],[25,"B1","F1","E_t2","Tested CRU B′: cold box → tested rack"]];
+const MOVES=[[0,"B1","D_lift","F1","CRPb′ (built last week): main tent → cold box"],[3,"A1","E_un1","F2","CRPa′ (built last week): untested rack → cold box"],
+ [2,"A","D_rot","C_inst","CRPa rolls on the lift table to the frame tent"],[3,"A","C_inst","D_lift","CRPa rolls back to the main tent"],
+ [6,"A2","E_t1","G","CRPa″: tested rack → packing"],[8,"B2","E_t2","G","CRPb″: tested rack → packing"],[8,"A2","G","H3","Crate → packed storage"],[9,"B2","G","H4","Crate → packed storage"],
+ [19,"A","D_lift","E_un1","CRPa: main tent → untested rack"],[20,"fB","C_prep","C_inst","CRPb's prepared frame → under the gantry"],[21,"B","D_rot","C_inst","CRPb rolls to the frame tent"],[22,"B","C_inst","D_lift","CRPb rolls back to the main tent"],
+ [24,"A1","F2","E_t1","Tested CRPa′: cold box → tested rack"],[25,"B1","F1","E_t2","Tested CRPb′: cold box → tested rack"]];
 /* ---------- person drawing ---------- */
 const TONES=["#F1C7A5","#C68E63","#8D5A3B","#E6B48A","#5C3A26"];
 const ARMS={
@@ -291,18 +344,15 @@ const ARMS={
  lift:"M10 18 L5 9 M20 18 L25 9",
  move:"M11 18 Q17 23 27 21 M19 18 Q24 22 28 24",
  laptop:"M10 18 Q9 24 13 25 M20 18 Q21 24 17 25",
- clean:"M10 18 L7 28 M20 18 Q25 21 28 25",
- watch:"M10 18 Q14 25 20 22 M20 18 Q16 25 10 22"
+ clean:"M10 18 L7 28 M20 18 Q25 21 28 25"
 };
-function person(x,y,pose,standby,tone,scale=1){
+/* half=true draws the same solid person plus a "½" badge: someone giving half the slot to this task */
+function person(x,y,pose,half,tone,scale=1){
   const legs="M12.5 30 L11.5 43 M17.5 30 L18.5 43";
   const tr=`translate(${x-15*scale},${y-44*scale}) scale(${scale})`;
-  if(standby){
-    return `<g transform="${tr}" class="sb"><g fill="none" stroke="#7B8794" stroke-width="1.8" stroke-dasharray="3 2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="${legs}"/><path d="M9 16 Q15 13 21 16 L20 31 L10 31 Z"/><path d="${ARMS.watch}"/><circle cx="15" cy="8" r="6"/></g></g>`;
-  }
-  const extra = pose==="laptop"?`<rect x="10" y="21.5" width="10" height="6.5" rx="1" fill="#2B3440"/><rect x="11" y="22.5" width="8" height="4" fill="#9FD0F0"/>`
-             : pose==="clean"?`<rect x="25.5" y="23.5" width="5" height="4" rx="1" fill="#6FB6A5"/>`:"";
+  const extra = (pose==="laptop"?`<rect x="10" y="21.5" width="10" height="6.5" rx="1" fill="#2B3440"/><rect x="11" y="22.5" width="8" height="4" fill="#9FD0F0"/>`
+             : pose==="clean"?`<rect x="25.5" y="23.5" width="5" height="4" rx="1" fill="#6FB6A5"/>`:"")
+             + (half?`<circle cx="25" cy="5" r="5.6" fill="#1B2430" stroke="#fff" stroke-width="1"/><text x="25" y="8.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" font-family="var(--font)">½</text>`:"");
   return `<g transform="${tr}">
    <path d="${legs}" stroke="#26303B" stroke-width="5.6" stroke-linecap="round" fill="none"/>
    <path d="${legs}" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none"/>
@@ -313,8 +363,36 @@ function person(x,y,pose,standby,tone,scale=1){
    <path d="M8.8 7.2 A6.2 6.2 0 0 1 21.2 7.2 Q15 5 8.8 7.2 Z" fill="#7FB0D0" stroke="#26303B" stroke-width="1"/>
    ${extra}</g>`;
 }
-function miniPeople(p,pose){const n=Math.floor(p);let h="";for(let i=0;i<n;i++)h+=`<svg viewBox="0 0 30 44">${person(15,44,pose,false,TONES[i%5])}</svg>`;if(p%1)h+=`<svg viewBox="0 0 30 44">${person(15,44,"watch",true)}</svg>`;return `<span class="mini">${h}</span>`}
-function words(p){const n=Math.floor(p),h=p%1!==0;return (n?`${n} working`:"")+(h?(n?" + 1 standby":"1 checking in / standby"):"")}
+const tone=(t,i)=>TONES[(t.id*2+i)%5];   // fixed per task, so faces don't reshuffle between steps
+/* A 0.5 is read as one person splitting the slot between two tasks.
+   Pair the half-tasks of a step: the first of a pair draws the person ("own"), the second gets a dashed note ("partner").
+   An unpaired half ("solo") is one part-time person. */
+function shares(active){
+  const halves=active.filter(t=>t.p%1), role=new Map();
+  for(let i=0;i<halves.length;i+=2){
+    const [a,b]=halves.slice(i,i+2);                       // b is undefined for an odd one out
+    if(b){role.set(a,{kind:"own",other:b});role.set(b,{kind:"partner",other:a})}
+    else role.set(a,{kind:"solo"});
+  }
+  return role;
+}
+const NOTE_W=92;
+/* dashed note = not a person; "where" names the zone where that person is drawn */
+const noteSvg=(x,y,where)=>`<g class="halfnote" transform="translate(${x},${y})"><rect x="0" y="-30" width="${NOTE_W}" height="34" rx="6"/><text x="${NOTE_W/2}" y="-16" text-anchor="middle">½ of the person</text><text x="${NOTE_W/2}" y="-3" text-anchor="middle">${where}</text></g>`;
+function miniPeople(t,r){
+  const n=Math.floor(t.p);let h="";
+  for(let i=0;i<n;i++)h+=`<svg viewBox="0 0 30 44">${person(15,44,t.pose,false,tone(t,i))}</svg>`;
+  if(r&&r.kind!=="partner")h+=`<svg viewBox="0 0 30 44">${person(15,44,t.pose,true,tone(t,n))}</svg>`;
+  return `<span class="mini">${h}</span>`;
+}
+function words(t,r){
+  const n=Math.floor(t.p), base=n?`${n} ${n===1?"person":"people"}`:"";
+  if(!r)return base;
+  const plus=base?base+" + ":"";
+  if(r.kind==="solo")return plus+"1 person part-time (½)";
+  if(r.kind==="own")return plus+`1 person (½), who also does: ${r.other.name}`;
+  return plus+`½ of the person doing: ${r.other.name}`;
+}
 /* ---------- static map ---------- */
 function mapBase(){
  const tbl=(id,x,y,w,h,label,lx,ly)=>`<rect id="${id}" class="tbl" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>${label?`<text class="lbl" x="${lx??x+w/2}" y="${ly??y+h+15}" text-anchor="middle">${label}</text>`:""}`;
@@ -342,7 +420,7 @@ function mapBase(){
  ${z("E",654,412)}<text class="lbl big" x="684" y="430">Cantilever racks</text>
  <!-- packed storage -->
  <rect class="tbl" x="860" y="366" width="180" height="80" rx="4" style="fill:none;stroke-dasharray:5 4"/>
- ${z("H",864,336)}<text class="lbl big" x="894" y="354">Packed CRU storage</text>
+ ${z("H",864,336)}<text class="lbl big" x="894" y="354">Packed crate storage</text>
  <!-- top band -->
  ${tbl("t_desk",56,64,112,40,"")}<text class="lbl big" x="112" y="89" text-anchor="middle">Database</text>
  ${tbl("t_cfstore",318,62,104,48,"")}<text class="lbl big" x="370" y="90" text-anchor="middle">Raw frames</text>${z("B",288,62)}
@@ -359,7 +437,7 @@ function mapBase(){
  <g id="top"></g>`;
 }
 /* ---------- render ---------- */
-let cur=0,timer=null;const FS=1.38;
+let cur=0,prev=-1,timer=null;const FS=1.38;
 const plan=document.getElementById("plan");
 plan.innerHTML=mapBase();
 const dyn=document.getElementById("dyn"), topG=document.getElementById("top");
@@ -370,39 +448,57 @@ const peopleG=document.createElementNS("http://www.w3.org/2000/svg","g");dyn.app
 OBJ.forEach(o=>{
   const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","slab");g.id="o_"+o.id;
   if(o.fam==="F") g.innerHTML=`<rect x="-36" y="-11" width="72" height="22" rx="3" fill="none" stroke="#8A6D3B" stroke-width="3"/><text y="4" text-anchor="middle" fill="#8A6D3B">frame</text>`;
-  else {const f=FILL[o.fam][o.gen];const dark=o.gen<2;g.innerHTML=`<rect x="-34" y="-11" width="68" height="22" rx="3" fill="${f}" stroke="rgba(0,0,0,.35)"/><text y="4" text-anchor="middle" fill="${dark?'#fff':'#2A2233'}">CRU ${o.label}</text>`}
+  else {const f=FILL[o.fam][o.gen];const dark=o.gen<2;g.innerHTML=`<rect x="-34" y="-11" width="68" height="22" rx="3" fill="${f}" stroke="rgba(0,0,0,.35)"/><text y="4" text-anchor="middle" fill="${dark?'#fff':'#2A2233'}">CRP${o.label.toLowerCase()}</text>`}
   slabG.appendChild(g);
 });
+const objColor=o=>o.fam==="F"?"#8A6D3B":FILL[o.fam][Math.min(o.gen,1)];   // same color for arrow line and arrowhead
 function render(){
   const s=S[cur];
-  document.getElementById("when").textContent=`${s.day} ${s.half.toLowerCase()}, ${s.time}  ·  step ${s.k} of ${s.n}`.replace("  ·  "," | ");
+  const anim=Math.abs(cur-prev)===1;            // animate only a single step forward/back; any other jump is instant
+  const newWeek=prev===S.length-1&&cur===0;     // Friday evening -> Monday morning
+  prev=cur;
+  document.getElementById("banner").hidden=!newWeek;
+  document.getElementById("when").textContent=[`${s.day} ${s.half.toLowerCase()}, ${s.time}`,`step ${s.k} of ${s.n}`,s.dur].filter(Boolean).join(" | ");
   document.getElementById("headline").textContent=HEAD[cur];
   const active=T.filter(t=>t.a<=cur&&cur<=t.b);
-  const tot=active.reduce((a,t)=>a+t.p,0), hands=active.reduce((a,t)=>a+Math.floor(t.p),0), sb=active.filter(t=>t.p%1).length;
+  const role=shares(active), roles=[...role.values()];
+  const count=k=>roles.filter(r=>r.kind===k).length;
+  const tot=active.reduce((a,t)=>a+t.p,0);
+  const figs=active.reduce((a,t)=>a+Math.floor(t.p),0)+count("own")+count("solo");   // people actually drawn
   document.getElementById("cnt").textContent=+tot.toFixed(1);
-  document.getElementById("cntsub").textContent=`${tot===1?'person':'people'} on site`+(sb?`: ${hands} working, ${sb} on standby (a standby counts as ½)`:``);
+  const extra=[count("own")&&`${count("own")} splitting time between two tasks`,count("solo")&&`${count("solo")} part-time`].filter(Boolean);
+  document.getElementById("cntsub").textContent=`${tot===1?'person':'people'} needed (sheet “# Ppl”)`+(extra.length?`: ${figs} people drawn, ${extra.join(", ")}`:"");
   plan.classList.toggle("night",s.half==="Evening");
-  // tables highlight
-  plan.querySelectorAll(".tbl.on").forEach(e=>{e.classList.remove("on");e.style.stroke=""});
+  // tables highlight (reset every highlighted element, including the packing area, which is not a .tbl)
+  plan.querySelectorAll(".on").forEach(e=>{e.classList.remove("on");e.style.stroke=""});
   // slabs
-  OBJ.forEach(o=>{const [x,y]=P[o.pos[cur]];const el=document.getElementById("o_"+o.id);el.setAttribute("transform",`translate(${x},${y})`);el.style.transform=`translate(${x}px,${y}px)`;el.style.opacity=o.pos[cur]==="off"?0:1});
+  plan.classList.toggle("notrans",!anim);
+  OBJ.forEach(o=>{
+    const el=document.getElementById("o_"+o.id), p=o.pos[cur], was=el.dataset.pos;
+    el.classList.toggle("jump",p==="off"||was==="off");   // appearing/disappearing: fade in place, don't fly across the map
+    if(p!=="off"){const [x,y]=P[p];el.setAttribute("transform",`translate(${x},${y})`);el.style.transform=`translate(${x}px,${y}px)`}
+    el.style.opacity=p==="off"?0:1;
+    el.dataset.pos=p;
+  });
   // moves
   const mv=MOVES.filter(m=>m[0]===cur);
-  movesG.innerHTML=mv.map(([_,id,f,t])=>{const o=OBJ.find(q=>q.id===id);const c=o.fam==="F"?"#8A6D3B":FILL[o.fam][Math.min(o.gen,1)];const [x1,y1]=P[f],[x2,y2]=P[t];const my=Math.min(y1,y2)-110;const mx=(x1+x2)/2;
-    return `<path class="mv" d="M${x1} ${y1-14} Q${mx} ${Math.max(my,40)} ${x2} ${y2-14}" stroke="${c}" marker-end="url(#ah_${o.fam})"/>`}).join("")+
-    `<defs>${["A","B","F"].map(f=>`<marker id="ah_${f}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${f==="F"?"#8A6D3B":FILL[f][1]}"/></marker>`).join("")}</defs>`;
+  const mvObj=[...new Set(mv.map(m=>m[1]))].map(id=>OBJ.find(q=>q.id===id));
+  movesG.innerHTML=mv.map(([_,id,f,t])=>{const o=OBJ.find(q=>q.id===id);const [x1,y1]=P[f],[x2,y2]=P[t];const my=Math.min(y1,y2)-110;const mx=(x1+x2)/2;
+    return `<path class="mv" d="M${x1} ${y1-14} Q${mx} ${Math.max(my,40)} ${x2} ${y2-14}" stroke="${objColor(o)}" marker-end="url(#ah_${o.id})"/>`}).join("")+
+    `<defs>${mvObj.map(o=>`<marker id="ah_${o.id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${objColor(o)}"/></marker>`).join("")}</defs>`;
   // people, grouped by station
   const byst={};active.forEach(t=>(byst[t.st]=byst[t.st]||[]).push(t));
-  let h="",tags="",tone=0;
+  let h="",tags="";
   Object.entries(byst).forEach(([st,ts])=>{
     const [x0,y0]=ST[st].crew;let x=x0+12*FS;
     const tb=document.getElementById(ST[st].tbl);
+    if(tb){tb.classList.add("on");tb.style.stroke="var(--accent)"}
     ts.forEach(t=>{
-      if(tb){tb.classList.add("on");tb.style.stroke=HC[t.p]==="#CCCCCC"?"#8C8C8C":HC[t.p]}
-      const n=Math.floor(t.p),startX=x;
-      for(let i=0;i<n;i++){h+=`<g class="fig">${person(x,y0,t.pose,false,TONES[tone++%5],FS)}</g>`;x+=24*FS}
-      if(t.p%1){x+=5;h+=`<g class="fig">${person(x,y0,"watch",true,null,FS)}</g>`;x+=24*FS}
-      const tx=(startX+x-24*FS)/2, c=HC[t.p];
+      const n=Math.floor(t.p),r=role.get(t),lo=x-12*FS;
+      for(let i=0;i<n;i++){h+=`<g class="fig">${person(x,y0,t.pose,false,tone(t,i),FS)}</g>`;x+=24*FS}
+      if(r&&r.kind!=="partner"){x+=5;h+=`<g class="fig">${person(x,y0,t.pose,true,tone(t,n),FS)}</g>`;x+=24*FS}
+      if(r&&r.kind==="partner"){const xl=x-12*FS+(n?4:0);h+=`<g class="fig">${noteSvg(xl,y0-6,"drawn at "+(ST[r.other.st].zone?"zone "+ST[r.other.st].zone:"the PC"))}</g>`;x=xl+NOTE_W+12*FS}
+      const tx=(lo+x-12*FS)/2, c=HC[t.p];
       tags+=`<g transform="translate(${tx},${y0-44*FS-14})"><rect x="-17" y="-10" width="34" height="19" rx="5" fill="${c}" stroke="rgba(0,0,0,.3)"/><text class="tagtxt" y="4" text-anchor="middle" fill="${HCDARK.has(t.p)?'#fff':'#1B2430'}">${t.p}</text></g>`;
       x+=8;
     });
@@ -410,10 +506,10 @@ function render(){
   peopleG.innerHTML=h; topG.innerHTML=tags;
   // side list
   const order=["cfinst","cfprep","rot","lift","bench","anodes","cfstore","crate","cb","desk"];
-  const L=active.slice().sort((a,b)=>order.indexOf(a.st)-order.indexOf(b.st)).map(t=>{const st=ST[t.st];const c=HC[t.p];
+  const L=active.slice().sort((a,b)=>order.indexOf(a.st)-order.indexOf(b.st)).map(t=>{const st=ST[t.st];const c=HC[t.p];const r=role.get(t);
     return `<div class="task"><span class="zl${st.zone?'':' desk'}" title="Zone ${st.zone||'office'}">${st.zone||'PC'}</span><div><div class="t">${t.name}</div>
-     <div class="m">${miniPeople(t.p,t.pose)}<span class="pill" style="background:${c};color:${HCDARK.has(t.p)?'#fff':'#1B2430'}">${t.p}</span><span>${words(t.p)}</span></div>
-     <div class="m" style="margin-top:2px">${st.name}</div></div></div>`}).join("");
+     <div class="m">${miniPeople(t,r)}<span class="pill" style="background:${c};color:${HCDARK.has(t.p)?'#fff':'#1B2430'}">${t.p}</span><span>${words(t,r)}</span></div>
+     <div class="m" style="margin-top:2px">${st.name}</div><div class="sheet">Sheet: “${t.orig}”</div></div></div>`}).join("");
   const M=mv.length?`<div class="moves"><b>Moving:</b> ${mv.map(m=>m[4]).join("; ")}.</div>`:"";
   document.getElementById("list").innerHTML=L+M;
   // day buttons & timeline
@@ -433,23 +529,25 @@ playBtn.onclick=()=>{if(timer){stop();return}playBtn.textContent="Pause";timer=s
 document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"){stop();go(1)}if(e.key==="ArrowLeft"){stop();go(-1)}});
 // timeline
 const tl=document.getElementById("tl");
+const CAP=5, barPx=v=>v/6*38;                     // bar height in px for v people
 tl.innerHTML=days.map(d=>{const halves=[...new Set(S.filter(s=>s.day===d).map(s=>s.half))];
   return `<div class="tlday"><div class="dn">${d}</div><div class="tlhalfs">${halves.map(hf=>`<div class="tlhalf"><span class="hn">${hf}</span><div class="tlcells">${
    S.map((s,i)=>({s,i})).filter(o=>o.s.day===d&&o.s.half===hf).map(({i})=>{const tot=T.filter(t=>t.a<=i&&i<=t.b).reduce((a,t)=>a+t.p,0);
-   return `<button class="cell" data-i="${i}" aria-label="${S[i].day} ${S[i].half} step ${S[i].k}: ${tot} people" title="${HEAD[i]}"><span class="bar" style="height:${tot/6*38}px"></span><span class="n">${+tot.toFixed(1)}</span></button>`}).join("")}</div></div>`).join("")}</div></div>`}).join("");
+   return `<button class="cell" data-i="${i}" aria-label="${S[i].day} ${S[i].half} step ${S[i].k}: ${tot} people" title="${HEAD[i]}"><span class="bar" style="height:${barPx(tot)}px"></span><span class="cap" style="bottom:${18+barPx(CAP)}px"></span><span class="n">${+tot.toFixed(1)}</span></button>`}).join("")}</div></div>`).join("")}</div></div>`}).join("");
 document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{stop();cur=+c.dataset.i;render();document.getElementById("planwrap").scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:"start"})});
 // legend
 document.getElementById("legend").innerHTML=`
  <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work",false,TONES[0])}</svg>Person working</span>
- <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"watch",true)}</svg>Standby nearby for safety, or checking in (counts as half a person)</span>
- <span class="k"><span class="pill" style="background:${HC[2.5]}">2.5</span>Team size, same colors as the planning sheet</span>
- <span class="k"><span class="swatch" style="background:${FILL.A[0]}"></span><span class="swatch" style="background:${FILL.A[1]}"></span><span class="swatch" style="background:${FILL.A[2]}"></span>CRU built this week, last week (′), two weeks ago (″)</span>`;
+ <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work",true,TONES[1])}</svg>Gives half of this slot to the task (0.5 in the sheet)</span>
+ <span class="k"><svg viewBox="0 0 ${NOTE_W+4} 38" style="height:34px">${noteSvg(2,32,"drawn at zone A")}</svg>Note, not a person: the other half of a ½ person drawn at another station</span>
+ <span class="k"><span class="pill" style="background:${HC[2.5]}">2.5</span>People per task, same colors as the planning sheet</span>
+ <span class="k"><span class="swatch" style="background:${FILL.A[0]}"></span><span class="swatch" style="background:${FILL.A[1]}"></span><span class="swatch" style="background:${FILL.A[2]}"></span>Built this week, last week (′), two weeks ago (″)</span>`;
 // journey
 const J=[
  {w:"Week 1",sub:"built",gen:0,stages:[["Mon","Anode stack built in the main tent",0],["Mon","Frame installed in the frame tent",2],["Mon","Edge cards and electronics added",4],["Tue","Warm electronics test",5],["Thu","Parked on the untested rack",19]]},
  {w:"Week 2",sub:"cold tested",gen:1,stages:[["Mon","Loaded into the cold box",3],["Tue","Lid closed, warm test",6],["Wed","Box filled, cold test",15],["Wed","Evening boil-off and purge",17],["Thu","Second warm test",20],["Fri","Out to the tested rack",24]]},
  {w:"Week 3",sub:"packed",gen:2,stages:[["Tue","Packed into its shipping crate",6],["Tue","Crate moved to packed storage",8]]}];
-document.getElementById("weeks").innerHTML=J.map(w=>`<div class="wk"><h3><span class="slabkey" style="background:${FILL.A[w.gen]};vertical-align:-1px;margin-right:6px"></span>${w.w}: CRU ${["A","A′","A″"][w.gen]} <small>${w.sub}</small></h3>${w.stages.map(([d,txt,i])=>`<button class="stagebtn" data-i="${i}"><span class="d">${d}</span>${txt}</button>`).join("")}</div>`).join("");
+document.getElementById("weeks").innerHTML=J.map(w=>`<div class="wk"><h3><span class="slabkey" style="background:${FILL.A[w.gen]};vertical-align:-1px;margin-right:6px"></span>${w.w}: CRP${["a","a′","a″"][w.gen]} <small>${w.sub}</small></h3>${w.stages.map(([d,txt,i])=>`<button class="stagebtn" data-i="${i}"><span class="d">${d}</span>${txt}</button>`).join("")}</div>`).join("");
 document.querySelectorAll(".stagebtn").forEach(b=>b.onclick=()=>{stop();cur=+b.dataset.i;render();document.getElementById("planwrap").scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:"start"})});
 render();
 </script>
