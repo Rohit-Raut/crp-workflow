@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A week at the Yale CRP assembly site</title>
+<title>A baseline week at the Yale CRP assembly site</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
@@ -110,9 +110,6 @@ svg.plan{width:100%;height:auto;display:block}
 .cell .cap{position:absolute;left:2px;right:2px;border-top:1.5px dashed var(--muted);pointer-events:none}
 .info{margin-top:16px;padding:16px}
 .info h2{font-size:17px;margin:0 0 4px}
-.info p.note{margin:0 0 10px;color:var(--muted);font-size:14.5px}
-.qs{margin:0 0 10px;padding-left:22px;font-size:14.5px}
-.qs li{margin:0 0 6px}
 .gloss{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:14.5px}
 .gloss dt{font-weight:800}.gloss dd{margin:0;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.slab,.nightveil{transition:none}.fig{animation:none}.mv{animation:none}}
@@ -123,7 +120,7 @@ svg.plan{width:100%;height:auto;display:block}
 <body>
 <div class="wrap">
   <h1>A baseline week at the Yale CRP assembly site</h1>
-  <p class="lead">Step through the <b>baseline week</b> from the planning sheet (tab “Baseline_gas”). It assumes nothing goes wrong: no failed tests, delays or holidays. The map is the real site layout from the workflow slides. Each solid figure is a person; a dotted figure stands for the half in a sheet value such as 0.5 or 2.5. Each colored slab is a unit being built, named as in the sheet (CRPa, CRPb; ′ = built last week, ″ = built two weeks ago).</p>
+  <p class="lead">Baseline week from the planning sheet (tab “Baseline_gas”), assuming no failures, delays or holidays, on the site layout from the workflow slides. Solid figure: one person. Dotted figure: a part-time or shared person (a 0.5 in the sheet). Slabs are units in progress: CRPa, CRPb this week; ′ last week; ″ two weeks ago.</p>
 
   <div class="nav">
     <div class="days" id="days" role="group" aria-label="Day"></div>
@@ -137,49 +134,28 @@ svg.plan{width:100%;height:auto;display:block}
   <div class="stage">
     <div class="card planwrap" id="planwrap">
       <div class="now">
-        <div><div class="banner" id="banner" hidden>New week: CRPa and CRPb become CRPa′ and CRPb′ (waiting for the cold box), last week's tested pair becomes CRPa″ and CRPb″ (ready to crate), and last week's crates have left packed storage.</div><div class="when" id="when"></div><p class="headline" id="headline"></p></div>
+        <div><div class="banner" id="banner" hidden>New week: CRPa and CRPb become CRPa′ and CRPb′ (waiting for the cold box), last week's tested pair becomes CRPa″ and CRPb″ (ready to crate).</div><div class="when" id="when"></div><p class="headline" id="headline"></p></div>
         <div class="count"><b id="cnt">5</b><span id="cntsub">people on site</span></div>
       </div>
       <svg class="plan" id="plan" viewBox="0 0 1200 540" role="img" aria-labelledby="headline"></svg>
       <div class="legend" id="legend"></div>
     </div>
     <aside class="card side" aria-live="polite">
-      <h2>Who is doing what right now</h2>
+      <h2>Current tasks</h2>
       <div id="list"></div>
     </aside>
   </div>
 
   <div class="card tl">
-    <h2>The whole week, step by step</h2>
-    <p>Each box is one row of the planning sheet, in order. Boxes are <b>not</b> equal lengths of time; where the sheet gives a duration, it is shown above the map. The bar and number show how many people the sheet asks for. The dashed line marks 5 people, the most the sheet ever asks for. Click any box to jump there.</p>
+    <h2>Week overview</h2>
+    <p>One box per sheet row; boxes are not equal in duration. Bar and number: headcount from the sheet (“# Ppl”). Dashed line: peak of 5. Click a box to jump to it.</p>
     <div class="tlrow" id="tl"></div>
   </div>
 
   <div class="card journey">
-    <h2>Why three generations of CRPs are on site at once</h2>
-    <p class="note">Building, cold testing and packing one unit takes three weeks. So every week the team builds two new units (CRPa, CRPb), tests last week's pair (CRPa′, CRPb′) and packs the pair from two weeks ago (CRPa″, CRPb″). Follow CRPa through its three weeks; click a stage to see it on the map.</p>
+    <h2>Three generations on site</h2>
+    <p class="note">Each unit takes three weeks: build, cold test, pack. In any week the team builds CRPa and CRPb, tests CRPa′ and CRPb′, and packs CRPa″ and CRPb″. Click a stage to see it on the map.</p>
     <div class="weeks" id="weeks"></div>
-  </div>
-
-  <div class="card info">
-    <h2>Open questions for the team</h2>
-    <p class="note">The page follows the sheet exactly. These points are unclear in the sheet or need a decision; the answers will change what the page shows.</p>
-    <ol class="qs">
-      <li><b>What does a 0.5 in “# Ppl” mean?</b> 11 rows contain a half: 5 have two halves (Monday morning steps 1 and 2, Monday afternoon step 1, Tuesday morning step 1, Friday afternoon step 1) and 6 have a single half (Monday afternoon step 2, Thursday morning steps 1 and 2, Thursday afternoon step 1, Friday morning steps 1 and 2). The page draws a dotted person for a half. Where a row has two halves it <i>assumes</i> one dotted person splits their time between both; where a row has one, the sheet does not say what that person does for the rest of the row (a move? a break?). Question for the sheet author: in Monday afternoon step 2 (CE install 2 + Insert CRPa′ 2.5 = 4.5), is a fifth person on the floor, and doing what? Also: the ten grey task cells are not in the color legend, and two of them render as the same grey (#BFBFBF) while meaning 0.5 (I2) and 1 (I24). Could they be recolored with legend colors?</li>
-      <li><b>Lone work in the evening.</b> One person does the cold test, boil-off and purge from 17:00 to 22:00. Is that allowed during cryogenic operations (oxygen-deficiency hazard)? Is that person also one of the five daytime people, which would make a 14-hour day?</li>
-      <li><b>Cold box fill runs through lunch with one person</b> (Wednesday 8:00–17:00).</li>
-      <li><b>Gantry crane lift at 0.5 people.</b> Is a crane lift with half a person's time acceptable?</li>
-      <li><b>Missing assembly sub-step.</b> The detailed table lists “Third: AB + Jumpers” (40 min, 2 people), but no schedule row includes it. If it happens on the assembly table on Monday or Thursday morning, those slots need more than 5 people.</li>
-      <li><b>No slack in the afternoon.</b> The afternoon assembly sub-steps add up to 4.5 h in a 4 h slot. It only fits if CF tighten (30 min) runs alongside the edge-card step (120 min).</li>
-      <li><b>Errors in the detailed-table headers.</b> “First (120 min)” covers sub-steps that add up to 80 min, and the “1/2 Day (3.17 hrs)” header leaves out the Fourth sub-step that the 3.17 h includes.</li>
-      <li><b>“Move CRPa to Racks”</b> and the other move cells have no headcount. Who does the moves?</li>
-      <li><b>Cold box timing.</b> The baseline has no warm-up row (the other tabs do), and no “open cold box” step. What temperature or dew point must be reached before Thursday's warm test and Friday's removal? Cell K27:K28 is an empty merged cell, and I27:I28 (work bench, Thursday afternoon) holds only a stray backtick; are labels missing?</li>
-      <li><b>Naming.</b> Are CRPa and CRPb two full CRPs, or two halves of one CRP (making one CRP per week)?</li>
-      <li><b>“Gas” baseline.</b> Does “Baseline_gas” mean the units are tested in cold nitrogen gas above an LN₂ pool rather than immersed? The page says “cryogen” until this is confirmed.</li>
-      <li><b>Frame tables.</b> The sheet has one “Lift Table: CF” column; the map shows a separate frame-install table and frame-prep table. Which is right?</li>
-      <li><b>When do crates leave packed storage?</b> The sheet does not say.</li>
-    </ol>
-    <p class="note">Other tabs in the same workbook describe what happens when things go wrong: Fail Cold test, Fill delay, CE trouble, Mon./Fri. off, holidays.</p>
   </div>
 
   <div class="card info">
@@ -193,7 +169,7 @@ svg.plan{width:100%;height:auto;display:block}
       <dt>BDE</dt><dd>Bottom-drift electronics</dd>
       <dt>HWDB</dt><dd>Hardware database (“CRP Entry”)</dd>
       <dt>LN₂</dt><dd>Liquid nitrogen</dd>
-      <dt>′ / ″ / *</dt><dd>Built last week / two weeks ago / next week</dd>
+      <dt>′ / ″ / *</dt><dd>Built last week / two weeks ago / to be built next week</dd>
     </dl>
   </div>
 </div>
@@ -212,12 +188,12 @@ const S=[
  ["Friday","Morning",1,2],["Friday","Morning",2,2],["Friday","Afternoon",1,2],["Friday","Afternoon",2,2]
 ].map(([day,half,k,n])=>({day,half,k,n,time:{Morning:"8:00–12:00",Afternoon:"13:00–17:00",Evening:"17:00–22:00"}[half]}));
 /* durations from the sheet's "Assembly Table Detailed" block; same for CRPa (Mon) and CRPb (Thu) */
-const DUR={0:"about 80 min",1:"about 40 min (+40 min AB + jumpers? see open questions)",2:"about 30 min",3:"about 120 min (frame tightening, 30 min, runs alongside)",4:"about 120 min"};
+const DUR={0:"about 80 min",1:"about 40 min",2:"about 30 min",3:"about 120 min (frame tightening, 30 min, runs alongside)",4:"about 120 min"};
 [0,1,2,3,4].forEach(i=>{S[i].dur=DUR[i];S[i+19].dur=DUR[i]});   // Thursday steps 19-23 mirror Monday 0-4
 const HEAD=[
  "CRPa's build starts, while CRPb′ (built last week) is loaded into the cold box.",
  "CRPa's anode stack is flipped over on the rotation table.",
- "All hands: CRPa rolls to the frame tent and gets its composite frame.",
+ "CRPa rolls to the frame tent; four people install its composite frame.",
  "Back in the main tent, CRPa gets edge cards. CRPa′ (built last week) moves from the rack into the cold box.",
  "Cold electronics go onto CRPa. The cold box now holds last week's pair.",
  "CRPa gets its warm electronics test. The cold box lid is closed.",
@@ -226,17 +202,17 @@ const HEAD=[
  "The cold box starts its overnight purge. CRPb″ (built two weeks ago) is crated.",
  "Crating wraps up; the second crate goes to storage.",
  "The cold box starts filling. The team cleans up, logs data and unpacks new anodes.",
- "Filling continues. New anodes are unpacked and cleaned.",
+ "Filling continues. New anodes are unpacked.",
  "CRPb's frame is prepared: copper ground plane.",
  "Frame prep continues with cables and adapter plates. New frames are unpacked.",
  "Filling finishes.",
  "Cold test of last week's two CRPs. The team catches up on database entries.",
- "Evening: one person stays alone with the cold test (see open questions).",
+ "Evening: one person continues the cold test.",
  "Evening: the remaining cryogen is boiled off.",
  "Evening: the cold box is purged.",
  "CRPa moves to the untested rack. CRPb's build starts.",
  "CRPb's anode stack is flipped. Second warm test in the cold box.",
- "All hands: CRPb gets its composite frame in the frame tent.",
+ "Four people install CRPb's composite frame in the frame tent.",
  "CRPb gets edge cards. The frame prep table is set up for next week.",
  "Cold electronics go onto CRPb.",
  "CRPb gets its warm test. The tested CRPs come out of the cold box.",
@@ -380,7 +356,7 @@ function shares(active){
   else halves.forEach(t=>role.set(t,{kind:"solo"}));
   return role;
 }
-const zoneName=st=>ST[st].zone?"zone "+ST[st].zone:"the database PC";
+const zoneName=st=>ST[st].zone?"zone "+ST[st].zone:"the database desk";
 function miniPeople(t,r){
   const n=Math.floor(t.p);let h="";
   for(let i=0;i<n;i++)h+=`<svg viewBox="0 0 30 44">${person(15,44,t.pose,tone(t,i))}</svg>`;
@@ -391,9 +367,8 @@ function words(t,r){
   const n=Math.floor(t.p), base=n?`${n} ${n===1?"person":"people"}`:"";
   if(!r)return base;
   const plus=base?base+" + ":"";
-  if(r.kind==="solo")return plus+"1 part-time person (dotted)";
-  if(r.kind==="own")return plus+`1 person (dotted) assumed to split their time with: ${r.other.name}`;
-  return plus+`help from the dotted person at ${zoneName(r.other.st)} (assumed split)`;
+  if(r.kind==="partner")return plus+`½ shared (dotted figure, ${zoneName(r.other.st)})`;
+  return plus+(r.kind==="own"?"½ shared (dotted)":"½ (dotted)");
 }
 /* ---------- static map ---------- */
 function mapBase(){
@@ -418,7 +393,7 @@ function mapBase(){
  <!-- racks -->
  <rect class="tbl" x="650" y="444" width="180" height="56" rx="4" style="fill:none"/>
  <line x1="740" y1="444" x2="740" y2="500" stroke="var(--tableline)" stroke-width="1.5"/>
- <text class="lbl" x="695" y="516" text-anchor="middle">Untested rack</text><text class="lbl" x="785" y="516" text-anchor="middle">Tested rack</text>
+ <text class="lbl" x="695" y="513" text-anchor="middle">Untested rack</text><text class="lbl" x="785" y="513" text-anchor="middle">Tested rack</text>
  ${z("E",654,412)}<text class="lbl big" x="684" y="430">Cantilever racks</text>
  <!-- packed storage -->
  <rect class="tbl" x="860" y="366" width="180" height="80" rx="4" style="fill:none;stroke-dasharray:5 4"/>
@@ -468,8 +443,7 @@ function render(){
   const tot=active.reduce((a,t)=>a+t.p,0);
   const figs=active.reduce((a,t)=>a+Math.floor(t.p),0)+count("own")+count("solo");   // people actually drawn
   document.getElementById("cnt").textContent=figs;
-  const dot=[count("own")&&"1 split between two tasks, dotted",count("solo")&&`${count("solo")} part-time, dotted`].filter(Boolean);
-  document.getElementById("cntsub").textContent=`${figs===1?'person':'people'} on site`+(dot.length?` (${dot.join("; ")})`:"")+` · sheet “# Ppl”: ${+tot.toFixed(1)}`;
+  document.getElementById("cntsub").textContent=`${figs===1?'person':'people'} on site`+(figs!==tot?` (sheet: ${+tot.toFixed(1)})`:"");   // show the sheet value only when it differs
   plan.classList.toggle("night",s.half==="Evening");
   // tables highlight (reset every highlighted element, including the packing area, which is not a .tbl)
   plan.querySelectorAll(".on").forEach(e=>{e.classList.remove("on");e.style.stroke=""});
@@ -508,7 +482,7 @@ function render(){
   // side list
   const order=["cfinst","cfprep","rot","lift","bench","anodes","cfstore","crate","cb","desk"];
   const L=active.slice().sort((a,b)=>order.indexOf(a.st)-order.indexOf(b.st)).map(t=>{const st=ST[t.st];const c=HC[t.p];const r=role.get(t);
-    return `<div class="task"><span class="zl${st.zone?'':' desk'}" title="Zone ${st.zone||'office'}">${st.zone||'PC'}</span><div><div class="t">${t.name}</div>
+    return `<div class="task"><span class="zl${st.zone?'':' desk'}" title="${st.zone?'Zone '+st.zone:'Database desk'}">${st.zone||'PC'}</span><div><div class="t">${t.name}</div>
      <div class="m">${miniPeople(t,r)}<span class="pill" style="background:${c};color:${HCDARK.has(t.p)?'#fff':'#1B2430'}">${t.p}</span><span>${words(t,r)}</span></div>
      <div class="m" style="margin-top:2px">${st.name}</div><div class="sheet">Sheet: “${t.orig}”</div></div></div>`}).join("");
   const M=mv.length?`<div class="moves"><b>Moving:</b> ${mv.map(m=>m[4]).join("; ")}.</div>`:"";
@@ -539,9 +513,9 @@ document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{stop();cur=+c.datas
 // legend
 document.getElementById("legend").innerHTML=`
  <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work",TONES[0])}</svg>One person</span>
- <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work","",1,true)}</svg>Dotted person: the half in a sheet value (0.5, 1.5, 2.5). One half alone = part-time; two halves in a row = assumed to be one person splitting time (see open question 1).</span>
- <span class="k"><span class="pill" style="background:${HC[2.5]}">2.5</span>People per task, same colors as the planning sheet</span>
- <span class="k"><span class="swatch" style="background:${FILL.A[0]}"></span><span class="swatch" style="background:${FILL.A[1]}"></span><span class="swatch" style="background:${FILL.A[2]}"></span>Built this week, last week (′), two weeks ago (″)</span>`;
+ <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work","",1,true)}</svg>Part-time or shared person (a 0.5 in the sheet)</span>
+ <span class="k"><span class="pill" style="background:${HC[2.5]}">2.5</span>Headcount per task (sheet legend colors)</span>
+ <span class="k"><span class="swatch" style="background:${FILL.A[0]}"></span><span class="swatch" style="background:${FILL.A[1]}"></span><span class="swatch" style="background:${FILL.A[2]}"></span>This week, last week (′), two weeks ago (″)</span>`;
 // journey
 const J=[
  {w:"Week 1",sub:"built",gen:0,stages:[["Mon","Anode stack built in the main tent",0],["Mon","Frame installed in the frame tent",2],["Mon","Edge cards and electronics added",4],["Tue","Warm electronics test",5],["Thu","Parked on the untested rack",19]]},
