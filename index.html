@@ -105,8 +105,12 @@ svg.plan{width:100%;height:auto;display:block}
 .night .nightveil{opacity:.28}
 .notrans .slab{transition:none}            /* used for jumps that are not one step: no fake sliding */
 .slab.jump{transition:opacity .5s}         /* appearing/disappearing slabs fade in place */
-.halfnote rect{fill:var(--card);stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 3}
-.halfnote text{fill:var(--muted);font-size:11px;font-weight:700;font-family:var(--font)}
+.chip rect{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.chip text{fill:var(--ink);font-size:11.5px;font-weight:700;font-family:var(--font)}
+.halftag rect{fill:var(--ink)}
+.halftag text{fill:var(--bg);font-size:11.5px;font-weight:800;font-family:var(--font)}
+.link{fill:none;stroke:var(--ink);stroke-width:2.2;opacity:.7}
+.linkend{fill:var(--ink);opacity:.7}
 .banner{background:var(--tent);border:1px solid var(--tentline);border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:14px;font-weight:700}
 .sheet{font-size:12.5px;color:var(--muted);font-style:italic}
 .cell .cap{position:absolute;left:2px;right:2px;border-top:1.5px dashed var(--muted);pointer-events:none}
@@ -125,7 +129,7 @@ svg.plan{width:100%;height:auto;display:block}
 <body>
 <div class="wrap">
   <h1>A baseline week at the Yale CRP assembly site</h1>
-  <p class="lead">Step through the <b>baseline week</b> from the planning sheet (tab “Baseline_gas”). It assumes nothing goes wrong: no failed tests, delays or holidays. The map is the real site layout from the workflow slides. Each figure is a person, and each colored slab is a unit being built, named as in the sheet (CRPa, CRPb; ′ = built last week, ″ = built two weeks ago).</p>
+  <p class="lead">Step through the <b>baseline week</b> from the planning sheet (tab “Baseline_gas”). It assumes nothing goes wrong: no failed tests, delays or holidays. The map is the real site layout from the workflow slides. Each figure is one whole person; a 0.5 in the sheet is half a person-slot and is labelled, never drawn as half a person. Each colored slab is a unit being built, named as in the sheet (CRPa, CRPb; ′ = built last week, ″ = built two weeks ago).</p>
 
   <div class="nav">
     <div class="days" id="days" role="group" aria-label="Day"></div>
@@ -167,7 +171,7 @@ svg.plan{width:100%;height:auto;display:block}
     <h2>Open questions for the team</h2>
     <p class="note">The page follows the sheet exactly. These points are unclear in the sheet or need a decision; the answers will change what the page shows.</p>
     <ol class="qs">
-      <li><b>What does a 0.5 in “# Ppl” mean?</b> The page assumes it is one person splitting a slot between two tasks, because rows with two halves add up to whole numbers and no row goes above 5. The ten grey task cells are not in the color legend; the same grey means 0.5 on Monday and 1 on Thursday for “Prep. AB + Jumpers”.</li>
+      <li><b>What does a 0.5 in “# Ppl” mean?</b> 11 rows contain a half: 5 have two halves (Monday morning steps 1 and 2, Monday afternoon step 1, Tuesday morning step 1, Friday afternoon step 1) and 6 have a single half (Monday afternoon step 2, Thursday morning steps 1 and 2, Thursday afternoon step 1, Friday morning steps 1 and 2). The page reads 0.5 as “the task needs half a person-slot in this row”. Where a row has two halves it <i>assumes</i> one person covers both; where a row has one, it does not know what that person does for the rest of the row (a move? a break?). Question for the sheet author: in Monday afternoon step 2 (CE install 2 + Insert CRPa′ 2.5 = 4.5), is a fifth person on the floor, and doing what? Also: the ten grey task cells are not in the color legend, and two of them render as the same grey (#BFBFBF) while meaning 0.5 (I2) and 1 (I24). Could they be recolored with legend colors?</li>
       <li><b>Lone work in the evening.</b> One person does the cold test, boil-off and purge from 17:00 to 22:00. Is that allowed during cryogenic operations (oxygen-deficiency hazard)? Is that person also one of the five daytime people, which would make a 14-hour day?</li>
       <li><b>Cold box fill runs through lunch with one person</b> (Wednesday 8:00–17:00).</li>
       <li><b>Gantry crane lift at 0.5 people.</b> Is a crane lift with half a person's time acceptable?</li>
@@ -261,11 +265,11 @@ const ST={
 };
 /* ---------- tasks: [first step, last step, station, people (sheet value), plain name, pose, sheet label] ---------- */
 const T=[
- [0,0,"rot",2,"Build CRPa's anode stack","work","CRPa: anode stack build"],
+ [0,0,"rot",2,"Build CRPa's anode stack","work","CRPa: First"],
  [0,0,"bench",0.5,"Get adapter boards & jumpers ready for CRPa","work","CRPa: Prep. AB + Jumpers"],
  [0,1,"cb",2.5,"Load CRPb′ (built last week) into the cold box","move","Insert CRPb'"],
  [1,1,"rot",2,"Flip CRPa's anode stack on the rotation table","lift","CRPa: anode stack rotation"],
- [1,1,"cfinst",0.5,"Lift CRPa's frame with the gantry crane","lift","CRPa: Lift CF with Gantry"],
+ [1,1,"cfinst",0.5,"Lift CRPa's frame with the gantry crane","lift","CRPa: Lift CF with Grantry"],
  [2,2,"cfinst",4,"Install the composite frame on CRPa","lift","CRPa: CF install"],
  [2,2,"bench",1,"Prepare the BDE (bottom-drift electronics) for CRPa","work","CRPa: Prepare BDE"],
  [3,3,"lift",1,"Tighten CRPa's frame","work","CRPa: CF tighten"],
@@ -286,7 +290,7 @@ const T=[
  [10,12,"anodes",2,"Unpack and clean new anodes","clean","Unpacking anode"],
  [12,12,"cfprep",2,"Prepare CRPb's frame: copper ground plane","work","CRPb: CF ground plane install"],
  [13,14,"cfprep",2,"Prepare CRPb's frame: cables & adapter plates","work","CRPb: CF BDE cables and adapter plates"],
- [13,15,"cfstore",2,"Unpack and clean new composite frames","clean","Unpacking/cleaning CF"],
+ [13,15,"cfstore",2,"Unpack and clean new composite frames","clean","Unpacking/ cleaning CF"],
  [15,16,"cb",1,"Cold test of last week's pair","laptop","Cold Testing"],
  [15,15,"desk",2,"Catch up on database entries","laptop","Extra/Make-up Entry"],
  [17,17,"cb",1,"Boil off the remaining cryogen","laptop","Boil-Off"],
@@ -297,9 +301,9 @@ const T=[
  [19,19,"desk",0.5,"Log results in the hardware database","laptop","CRP Entry"],
  [20,20,"rot",2,"Flip CRPb's anode stack on the rotation table","lift","CRPb: anode stack rotation"],
  [20,20,"bench",1,"Prepare the BDE (bottom-drift electronics) for CRPb","work","CRPb: Prepare BDE"],
- [20,20,"cfinst",0.5,"Lift CRPb's frame with the gantry crane","lift","CRPb: Lift CF with Gantry"],
+ [20,20,"cfinst",0.5,"Lift CRPb's frame with the gantry crane","lift","CRPb: Lift CF with Grantry"],
  [20,21,"cb",1,"Second warm test of last week's pair","laptop","Warm Testing"],
- [21,21,"cfinst",4,"Install the composite frame on CRPb","lift","CRPb: CF install"],
+ [21,21,"cfinst",4,"Install the composite frame on CRPb","lift","CRPb:  CF install"],
  [22,22,"lift",1,"Tighten CRPb's frame","work","CRPb: CF tighten"],
  [22,22,"lift",1.5,"Center the anode pieces, fit edge cards & filter box on CRPb","work","CRPb: EC install"],
  [22,23,"cfprep",1,"Set up the frame prep table","clean","CF-Prep Table Prep"],
@@ -346,13 +350,12 @@ const ARMS={
  laptop:"M10 18 Q9 24 13 25 M20 18 Q21 24 17 25",
  clean:"M10 18 L7 28 M20 18 Q25 21 28 25"
 };
-/* half=true draws the same solid person plus a "½" badge: someone giving half the slot to this task */
-function person(x,y,pose,half,tone,scale=1){
+/* every figure is one whole person; halves are explained by labels and connectors, never by marking the figure */
+function person(x,y,pose,tone,scale=1){
   const legs="M12.5 30 L11.5 43 M17.5 30 L18.5 43";
   const tr=`translate(${x-15*scale},${y-44*scale}) scale(${scale})`;
-  const extra = (pose==="laptop"?`<rect x="10" y="21.5" width="10" height="6.5" rx="1" fill="#2B3440"/><rect x="11" y="22.5" width="8" height="4" fill="#9FD0F0"/>`
-             : pose==="clean"?`<rect x="25.5" y="23.5" width="5" height="4" rx="1" fill="#6FB6A5"/>`:"")
-             + (half?`<circle cx="25" cy="5" r="5.6" fill="#1B2430" stroke="#fff" stroke-width="1"/><text x="25" y="8.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" font-family="var(--font)">½</text>`:"");
+  const extra = pose==="laptop"?`<rect x="10" y="21.5" width="10" height="6.5" rx="1" fill="#2B3440"/><rect x="11" y="22.5" width="8" height="4" fill="#9FD0F0"/>`
+             : pose==="clean"?`<rect x="25.5" y="23.5" width="5" height="4" rx="1" fill="#6FB6A5"/>`:"";
   return `<g transform="${tr}">
    <path d="${legs}" stroke="#26303B" stroke-width="5.6" stroke-linecap="round" fill="none"/>
    <path d="${legs}" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none"/>
@@ -364,34 +367,34 @@ function person(x,y,pose,half,tone,scale=1){
    ${extra}</g>`;
 }
 const tone=(t,i)=>TONES[(t.id*2+i)%5];   // fixed per task, so faces don't reshuffle between steps
-/* A 0.5 is read as one person splitting the slot between two tasks.
-   Pair the half-tasks of a step: the first of a pair draws the person ("own"), the second gets a dashed note ("partner").
-   An unpaired half ("solo") is one part-time person. */
+/* A 0.5 in the sheet = the task needs half a person-slot in that row (the reading that fits all 11 rows with a half).
+   Rows with exactly two halves: the page ASSUMES one person covers both ("shared"): drawn once at the first task ("own"),
+   with a line to a "covered by" chip at the second task ("partner"). This is the page's inference, not the sheet's.
+   A half with no partner ("solo") is drawn as one person needed for half the row; the sheet does not say what else they do. */
 function shares(active){
   const halves=active.filter(t=>t.p%1), role=new Map();
-  for(let i=0;i<halves.length;i+=2){
-    const [a,b]=halves.slice(i,i+2);                       // b is undefined for an odd one out
-    if(b){role.set(a,{kind:"own",other:b});role.set(b,{kind:"partner",other:a})}
-    else role.set(a,{kind:"solo"});
-  }
+  if(halves.length===2){const [a,b]=halves;role.set(a,{kind:"own",other:b});role.set(b,{kind:"partner",other:a})}
+  else halves.forEach(t=>role.set(t,{kind:"solo"}));       // never happens with 3+ halves in this sheet; treat each as solo
   return role;
 }
-const NOTE_W=92;
-/* dashed note = not a person; "where" names the zone where that person is drawn */
-const noteSvg=(x,y,where)=>`<g class="halfnote" transform="translate(${x},${y})"><rect x="0" y="-30" width="${NOTE_W}" height="34" rx="6"/><text x="${NOTE_W/2}" y="-16" text-anchor="middle">½ of the person</text><text x="${NOTE_W/2}" y="-3" text-anchor="middle">${where}</text></g>`;
+const zoneName=st=>ST[st].zone?"zone "+ST[st].zone:"the database PC";
+/* map labels: solid pills, readable size; dashed outlines are reserved for areas and move arrows */
+const CHIP_W=96;
+const chipSvg=(x,y,l1,l2)=>`<g class="chip" transform="translate(${x},${y})"><rect x="0" y="-34" width="${CHIP_W}" height="36" rx="7"/><text x="${CHIP_W/2}" y="-19" text-anchor="middle">${l1}</text><text x="${CHIP_W/2}" y="-5" text-anchor="middle">${l2}</text></g>`;
+const halfTag=(x,y,txt)=>`<g class="halftag" transform="translate(${x},${y})"><rect x="-26" y="-9" width="52" height="18" rx="9"/><text y="4" text-anchor="middle">${txt}</text></g>`;
 function miniPeople(t,r){
-  const n=Math.floor(t.p);let h="";
-  for(let i=0;i<n;i++)h+=`<svg viewBox="0 0 30 44">${person(15,44,t.pose,false,tone(t,i))}</svg>`;
-  if(r&&r.kind!=="partner")h+=`<svg viewBox="0 0 30 44">${person(15,44,t.pose,true,tone(t,n))}</svg>`;
+  const n=Math.floor(t.p)+(r&&r.kind!=="partner"?1:0);   // whole people + the one person drawn for a half
+  let h="";
+  for(let i=0;i<n;i++)h+=`<svg viewBox="0 0 30 44">${person(15,44,t.pose,tone(t,i))}</svg>`;
   return `<span class="mini">${h}</span>`;
 }
 function words(t,r){
   const n=Math.floor(t.p), base=n?`${n} ${n===1?"person":"people"}`:"";
   if(!r)return base;
   const plus=base?base+" + ":"";
-  if(r.kind==="solo")return plus+"1 person part-time (½)";
-  if(r.kind==="own")return plus+`1 person (½), who also does: ${r.other.name}`;
-  return plus+`½ of the person doing: ${r.other.name}`;
+  if(r.kind==="solo")return plus+"1 person for half of this row (the sheet doesn't say what else they do)";
+  if(r.kind==="own")return plus+`½: 1 person, assumed shared with “${r.other.name}” (also ½)`;
+  return plus+`½: covered by the person drawn at ${zoneName(r.other.st)} (assumed shared)`;
 }
 /* ---------- static map ---------- */
 function mapBase(){
@@ -465,9 +468,9 @@ function render(){
   const count=k=>roles.filter(r=>r.kind===k).length;
   const tot=active.reduce((a,t)=>a+t.p,0);
   const figs=active.reduce((a,t)=>a+Math.floor(t.p),0)+count("own")+count("solo");   // people actually drawn
-  document.getElementById("cnt").textContent=+tot.toFixed(1);
-  const extra=[count("own")&&`${count("own")} splitting time between two tasks`,count("solo")&&`${count("solo")} part-time`].filter(Boolean);
-  document.getElementById("cntsub").textContent=`${tot===1?'person':'people'} needed (sheet “# Ppl”)`+(extra.length?`: ${figs} people drawn, ${extra.join(", ")}`:"");
+  document.getElementById("cnt").textContent=figs;
+  const extra=[count("own")&&"1 shared between two ½ tasks (assumed)",count("solo")&&`${count("solo")} needed for half the row`].filter(Boolean);
+  document.getElementById("cntsub").textContent=`${figs===1?'person':'people'} on tasks · sheet “# Ppl”: ${+tot.toFixed(1)}`+(extra.length?` · ${extra.join(", ")}`:"");
   plan.classList.toggle("night",s.half==="Evening");
   // tables highlight (reset every highlighted element, including the packing area, which is not a .tbl)
   plan.querySelectorAll(".on").forEach(e=>{e.classList.remove("on");e.style.stroke=""});
@@ -488,21 +491,31 @@ function render(){
     `<defs>${mvObj.map(o=>`<marker id="ah_${o.id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${objColor(o)}"/></marker>`).join("")}</defs>`;
   // people, grouped by station
   const byst={};active.forEach(t=>(byst[t.st]=byst[t.st]||[]).push(t));
-  let h="",tags="";
+  let h="",tags="",ends={};                        // ends: where the shared person and their "covered by" chip sit, to join them
   Object.entries(byst).forEach(([st,ts])=>{
     const [x0,y0]=ST[st].crew;let x=x0+12*FS;
     const tb=document.getElementById(ST[st].tbl);
     if(tb){tb.classList.add("on");tb.style.stroke="var(--accent)"}
     ts.forEach(t=>{
-      const n=Math.floor(t.p),r=role.get(t),lo=x-12*FS;
-      for(let i=0;i<n;i++){h+=`<g class="fig">${person(x,y0,t.pose,false,tone(t,i),FS)}</g>`;x+=24*FS}
-      if(r&&r.kind!=="partner"){x+=5;h+=`<g class="fig">${person(x,y0,t.pose,true,tone(t,n),FS)}</g>`;x+=24*FS}
-      if(r&&r.kind==="partner"){const xl=x-12*FS+(n?4:0);h+=`<g class="fig">${noteSvg(xl,y0-6,"drawn at "+(ST[r.other.st].zone?"zone "+ST[r.other.st].zone:"the PC"))}</g>`;x=xl+NOTE_W+12*FS}
+      const r=role.get(t),lo=x-12*FS;
+      const n=Math.floor(t.p)+(r&&r.kind!=="partner"?1:0);
+      for(let i=0;i<n;i++){
+        h+=`<g class="fig">${person(x,y0,t.pose,tone(t,i),FS)}</g>`;
+        if(i===n-1&&r&&r.kind==="own")ends.own=[x,y0-30*FS];
+        if(i===n-1&&r&&r.kind==="solo")tags+=halfTag(x,y0+8,"½ row");
+        x+=24*FS;
+      }
+      if(r&&r.kind==="partner"){const xl=x-12*FS+(n?4:0);
+        h+=`<g class="fig">${chipSvg(xl,y0-8,"½ covered by","shared person")}</g>`;
+        ends.chip=[xl+CHIP_W/2,y0-42];x=xl+CHIP_W+12*FS}
       const tx=(lo+x-12*FS)/2, c=HC[t.p];
       tags+=`<g transform="translate(${tx},${y0-44*FS-14})"><rect x="-17" y="-10" width="34" height="19" rx="5" fill="${c}" stroke="rgba(0,0,0,.3)"/><text class="tagtxt" y="4" text-anchor="middle" fill="${HCDARK.has(t.p)?'#fff':'#1B2430'}">${t.p}</text></g>`;
       x+=8;
     });
   });
+  // one solid line joins the shared person to the chip at their second task
+  if(ends.own&&ends.chip){const [x1,y1]=ends.own,[x2,y2]=ends.chip,my=Math.min(y1,y2)-60;
+    h=`<path class="link" d="M${x1} ${y1} Q${(x1+x2)/2} ${Math.max(my,40)} ${x2} ${y2}"/><circle class="linkend" cx="${x1}" cy="${y1}" r="4"/><circle class="linkend" cx="${x2}" cy="${y2}" r="4"/>`+h}
   peopleG.innerHTML=h; topG.innerHTML=tags;
   // side list
   const order=["cfinst","cfprep","rot","lift","bench","anodes","cfstore","crate","cb","desk"];
@@ -537,9 +550,9 @@ tl.innerHTML=days.map(d=>{const halves=[...new Set(S.filter(s=>s.day===d).map(s=
 document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{stop();cur=+c.dataset.i;render();document.getElementById("planwrap").scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:"start"})});
 // legend
 document.getElementById("legend").innerHTML=`
- <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work",false,TONES[0])}</svg>Person working</span>
- <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work",true,TONES[1])}</svg>Gives half of this slot to the task (0.5 in the sheet)</span>
- <span class="k"><svg viewBox="0 0 ${NOTE_W+4} 38" style="height:34px">${noteSvg(2,32,"drawn at zone A")}</svg>Note, not a person: the other half of a ½ person drawn at another station</span>
+ <span class="k"><svg viewBox="0 0 30 44">${person(15,44,"work",TONES[0])}</svg>One person (every figure is a whole person)</span>
+ <span class="k"><svg viewBox="0 0 64 30" style="height:24px"><path class="link" d="M4 15 Q32 0 60 15"/><circle class="linkend" cx="4" cy="15" r="4"/><circle class="linkend" cx="60" cy="15" r="4"/></svg>A row with two ½ tasks: assumed to be one person shared between them (the page's guess, not the sheet's)</span>
+ <span class="k"><svg viewBox="0 0 56 20" style="height:20px">${halfTag(28,10,"½ row")}</svg>Needed for half of the row; the sheet doesn't say what else they do</span>
  <span class="k"><span class="pill" style="background:${HC[2.5]}">2.5</span>People per task, same colors as the planning sheet</span>
  <span class="k"><span class="swatch" style="background:${FILL.A[0]}"></span><span class="swatch" style="background:${FILL.A[1]}"></span><span class="swatch" style="background:${FILL.A[2]}"></span>Built this week, last week (′), two weeks ago (″)</span>`;
 // journey
